@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="EcoSense India – Smart Environment Monitoring System. Real-time AQI, temperature, pollution and environmental data for all Indian states and cities." />
+  <meta name="keywords" content="India AQI, environment monitoring, air quality India, pollution tracker, smart environment" />
+  <title>EcoSense India – Smart Environment Monitoring System</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🌿</div>
+      <div class="logo-text">
+        <span class="logo-title">EcoSense</span>
+        <span class="logo-sub">India</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul>
+        <li>
+          <a href="#dashboard" class="nav-link active" data-section="dashboard" id="nav-dashboard">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="#map" class="nav-link" data-section="map" id="nav-map">
+            <span class="nav-icon">🗺️</span>
+            <span class="nav-label">India Map</span>
+          </a>
+        </li>
+        <li>
+          <a href="#cities" class="nav-link" data-section="cities" id="nav-cities">
+            <span class="nav-icon">🏙️</span>
+            <span class="nav-label">Cities Monitor</span>
+          </a>
+        </li>
+        <li>
+          <a href="#alerts" class="nav-link" data-section="alerts" id="nav-alerts">
+            <span class="nav-icon">🚨</span>
+            <span class="nav-label">Alert Center</span>
+            <span class="badge" id="alert-badge">5</span>
+          </a>
+        </li>
+        <li>
+          <a href="#predictions" class="nav-link" data-section="predictions" id="nav-predictions">
+            <span class="nav-icon">🔮</span>
+            <span class="nav-label">AI Predictions</span>
+          </a>
+        </li>
+        <li>
+          <a href="#analytics" class="nav-link" data-section="analytics" id="nav-analytics">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Analytics</span>
+          </a>
+        </li>
+        <li>
+          <a href="#health" class="nav-link" data-section="health" id="nav-health">
+            <span class="nav-icon">💚</span>
+            <span class="nav-label">Health Tips</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="live-status">
+        <span class="pulse-dot"></span>
+        <span>Live Monitoring</span>
+      </div>
+      <p class="sidebar-version">v2.1.0 • India Edition</p>
+    </div>
+  </aside>
+
+  <!-- ===== MOBILE OVERLAY ===== -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- TOP NAVBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="globalSearch" placeholder="Search city or state…" class="search-input" autocomplete="off" />
+          <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="last-updated">
+          <span class="update-icon">🔄</span>
+          <span id="lastUpdated">Updating…</span>
+        </div>
+        <button class="btn btn-refresh" id="refreshBtn">
+          <span>↻</span> Refresh
+        </button>
+        <button class="btn btn-download" id="downloadBtn">
+          <span>⬇</span> Report
+        </button>
+        <button class="toggle-theme" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+      </div>
+    </header>
+
+    <!-- ===== SECTION: DASHBOARD ===== -->
+    <section class="section active" id="dashboard">
+      <div class="section-header">
+        <h1 class="section-title">National Dashboard</h1>
+        <p class="section-sub">Real-time environmental overview across India</p>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-score" id="kpiScore">
+          <div class="kpi-icon">🌍</div>
+          <div class="kpi-content">
+            <div class="kpi-value" id="envScore">72</div>
+            <div class="kpi-label">Env Score</div>
+            <div class="kpi-sub">National Average</div>
+          </div>
+          <div class="kpi-ring">
+            <svg viewBox="0 0 36 36">
+              <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              <path class="ring-fill" id="ringFill" stroke-dasharray="72, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-cities">
+          <div class="kpi-icon">🏙️</div>
+          <div class="kpi-content">
+            <div class="kpi-value counter" data-target="748">0</div>
+            <div class="kpi-label">Cities Monitored</div>
+            <div class="kpi-sub">Across 28 States</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-aqi">
+          <div class="kpi-icon">💨</div>
+          <div class="kpi-content">
+            <div class="kpi-value counter" data-target="147">0</div>
+            <div class="kpi-label">Avg National AQI</div>
+            <div class="kpi-sub kpi-status moderate">Moderate</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-temp">
+          <div class="kpi-icon">🌡️</div>
+          <div class="kpi-content">
+            <div class="kpi-value"><span class="counter" data-target="32">0</span>°C</div>
+            <div class="kpi-label">Avg Temperature</div>
+            <div class="kpi-sub">+2.1°C from last week</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-rain">
+          <div class="kpi-icon">🌧️</div>
+          <div class="kpi-content">
+            <div class="kpi-value"><span class="counter" data-target="38">0</span>%</div>
+            <div class="kpi-label">Rainfall Probability</div>
+            <div class="kpi-sub">Southwest Monsoon</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-alerts">
+          <div class="kpi-icon">⚠️</div>
+          <div class="kpi-content">
+            <div class="kpi-value counter" data-target="12">0</div>
+            <div class="kpi-label">Active Alerts</div>
+            <div class="kpi-sub kpi-status danger">3 Critical</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- State Summary Table -->
+      <div class="card mt-3">
+        <div class="card-header">
+          <h2>State Environmental Summary</h2>
+          <div class="filter-row">
+            <select id="stateFilterSelect" class="filter-select">
+              <option value="all">All States</option>
+              <option value="good">Good AQI</option>
+              <option value="moderate">Moderate AQI</option>
+              <option value="poor">Poor AQI</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="stateTable">
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>AQI</th>
+                <th>Temp</th>
+                <th>Humidity</th>
+                <th>Water Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="stateTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION: INDIA MAP ===== -->
+    <section class="section" id="map">
+      <div class="section-header">
+        <h1 class="section-title">India Map View</h1>
+        <p class="section-sub">Click a state to explore environmental data</p>
+      </div>
+
+      <div class="map-layout">
+        <div class="card map-card">
+          <div class="india-map-container" id="indiaMapContainer">
+            <div class="map-svg-wrapper" id="mapSvgWrapper">
+              <!-- SVG map rendered by JS -->
+            </div>
+            <div class="map-legend">
+              <div class="legend-title">AQI Legend</div>
+              <div class="legend-items">
+                <span class="legend-item good">Good (0–50)</span>
+                <span class="legend-item satisfactory">Satisfactory (51–100)</span>
+                <span class="legend-item moderate">Moderate (101–200)</span>
+                <span class="legend-item poor">Poor (201–300)</span>
+                <span class="legend-item vp">Very Poor (301+)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-sidebar-panel">
+          <div class="card state-detail-card" id="stateDetailCard">
+            <div class="state-detail-placeholder" id="stateDetailPlaceholder">
+              <div class="placeholder-icon">🗺️</div>
+              <p>Click any state on the map to see environmental details</p>
+            </div>
+            <div class="state-detail-content hidden" id="stateDetailContent">
+              <div class="state-detail-header">
+                <div class="state-flag" id="detailStateFlag"></div>
+                <div>
+                  <h3 id="detailStateName">State Name</h3>
+                  <span class="aqi-badge" id="detailAqiBadge"></span>
+                </div>
+              </div>
+              <div class="state-metrics-grid" id="stateMetricsGrid"></div>
+              <div class="state-cities-list" id="stateCitiesList"></div>
+            </div>
+          </div>
+
+          <!-- Quick State Selector -->
+          <div class="card mt-2">
+            <div class="card-header"><h3>Quick State Select</h3></div>
+            <div class="state-chips" id="stateChips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION: CITIES ===== -->
+    <section class="section" id="cities">
+      <div class="section-header">
+        <h1 class="section-title">City Monitor</h1>
+        <p class="section-sub">Detailed environmental data for major Indian cities</p>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="city-controls card">
+        <div class="control-group">
+          <input type="text" id="citySearch" placeholder="🔍 Search city…" class="filter-input" />
+        </div>
+        <div class="control-group">
+          <select id="pollutionFilter" class="filter-select">
+            <option value="all">All Pollution Levels</option>
+            <option value="good">Good</option>
+            <option value="moderate">Moderate</option>
+            <option value="poor">Poor</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <select id="sortFilter" class="filter-select">
+            <option value="name">Sort by Name</option>
+            <option value="aqi-asc">Safest First (AQI ↑)</option>
+            <option value="aqi-desc">Worst First (AQI ↓)</option>
+            <option value="temp">By Temperature</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span class="city-count" id="cityCount">14 cities</span>
+        </div>
+      </div>
+
+      <!-- City Cards Grid -->
+      <div class="city-grid" id="cityGrid"></div>
+    </section>
+
+    <!-- ===== SECTION: ALERTS ===== -->
+    <section class="section" id="alerts">
+      <div class="section-header">
+        <h1 class="section-title">Alert Center</h1>
+        <p class="section-sub">Active environmental warnings and advisories across India</p>
+      </div>
+
+      <div class="alerts-layout">
+        <div class="alerts-main">
+          <!-- Alert Filters -->
+          <div class="alert-filter-bar">
+            <button class="alert-filter-btn active" data-filter="all">All Alerts</button>
+            <button class="alert-filter-btn" data-filter="critical">🔴 Critical</button>
+            <button class="alert-filter-btn" data-filter="warning">🟠 Warning</button>
+            <button class="alert-filter-btn" data-filter="info">🟢 Info</button>
+          </div>
+
+          <div class="alerts-list" id="alertsList"></div>
+        </div>
+
+        <div class="alerts-side">
+          <div class="card alert-stats-card">
+            <div class="card-header"><h3>Alert Statistics</h3></div>
+            <div class="alert-donut-wrapper">
+              <canvas id="alertDonutChart" height="200"></canvas>
+            </div>
+            <div class="alert-stat-list" id="alertStatList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION: PREDICTIONS ===== -->
+    <section class="section" id="predictions">
+      <div class="section-header">
+        <h1 class="section-title">AI Predictions</h1>
+        <p class="section-sub">Machine learning–powered environmental forecasts</p>
+      </div>
+
+      <div class="prediction-grid" id="predictionGrid"></div>
+
+      <div class="card mt-3">
+        <div class="card-header">
+          <h2>7-Day Forecast</h2>
+          <select id="forecastCity" class="filter-select">
+            <option value="Delhi">Delhi</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Bengaluru">Bengaluru</option>
+          </select>
+        </div>
+        <div class="forecast-row" id="forecastRow"></div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION: ANALYTICS ===== -->
+    <section class="section" id="analytics">
+      <div class="section-header">
+        <h1 class="section-title">Analytics & Charts</h1>
+        <p class="section-sub">Deep dive into environmental trends and patterns</p>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>AQI Trend (Last 12 Months)</h3>
+            <select id="aqiCitySelect" class="filter-select filter-select-sm">
+              <option value="Delhi">Delhi</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Chennai">Chennai</option>
+            </select>
+          </div>
+          <canvas id="aqiTrendChart"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>Temperature Trend (2024–2025)</h3>
+          </div>
+          <canvas id="tempTrendChart"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>State AQI Comparison</h3>
+          </div>
+          <canvas id="stateCompChart"></canvas>
+        </div>
+
+        <div class="card chart-card donut-card">
+          <div class="card-header">
+            <h3>Pollution Categories</h3>
+          </div>
+          <div class="donut-wrapper">
+            <canvas id="pollutionDonutChart"></canvas>
+          </div>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION: HEALTH ===== -->
+    <section class="section" id="health">
+      <div class="section-header">
+        <h1 class="section-title">Health Suggestions</h1>
+        <p class="section-sub">AQI-based personalized health recommendations for India</p>
+      </div>
+
+      <div class="health-select-bar card">
+        <label>Select your city to get personalized tips:</label>
+        <select id="healthCitySelect" class="filter-select">
+          <option value="">-- Choose City --</option>
+        </select>
+        <div class="selected-aqi-display" id="selectedAqiDisplay"></div>
+      </div>
+
+      <div class="health-cards-grid" id="healthCardsGrid"></div>
+
+      <div class="card mt-3">
+        <div class="card-header"><h2>AQI Health Index Guide</h2></div>
+        <div class="aqi-guide-table">
+          <div class="aqi-guide-row header-row">
+            <span>AQI Range</span><span>Category</span><span>Health Impact</span><span>Sensitive Groups</span>
+          </div>
+          <div class="aqi-guide-row good-row">
+            <span>0–50</span><span>🟢 Good</span><span>Minimal</span><span>Anyone can be active</span>
+          </div>
+          <div class="aqi-guide-row satisfactory-row">
+            <span>51–100</span><span>🟡 Satisfactory</span><span>Minor discomfort</span><span>Unusually sensitive people</span>
+          </div>
+          <div class="aqi-guide-row moderate-row">
+            <span>101–200</span><span>🟠 Moderate</span><span>Breathing issues</span><span>Children, elderly, asthmatics</span>
+          </div>
+          <div class="aqi-guide-row poor-row">
+            <span>201–300</span><span>🔴 Poor</span><span>Serious health effects</span><span>Avoid prolonged outdoor</span>
+          </div>
+          <div class="aqi-guide-row vp-row">
+            <span>301–400</span><span>🟣 Very Poor</span><span>Respiratory illness</span><span>Avoid all outdoor activity</span>
+          </div>
+          <div class="aqi-guide-row severe-row">
+            <span>401+</span><span>⚫ Severe</span><span>Emergency conditions</span><span>Stay indoors, use air purifier</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-logo">
+            <span>🌿</span>
+            <span>EcoSense India</span>
+          </div>
+          <p class="footer-about">Smart Environment Monitoring System for a cleaner, greener, and healthier India. Powered by real-time data analytics and AI forecasting.</p>
+          <div class="footer-social">
+            <a href="#" class="social-btn">🐦</a>
+            <a href="#" class="social-btn">💼</a>
+            <a href="#" class="social-btn">📧</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul class="footer-links">
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#map">India Map</a></li>
+            <li><a href="#cities">City Monitor</a></li>
+            <li><a href="#analytics">Analytics</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul class="footer-links">
+            <li><a href="#">API Documentation</a></li>
+            <li><a href="#">Open Data Portal</a></li>
+            <li><a href="#">Research Papers</a></li>
+            <li><a href="#">Partners</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul class="footer-links">
+            <li>📧 info@ecosense.in</li>
+            <li>📞 +91 98765 43210</li>
+            <li>🏢 Bengaluru, Karnataka</li>
+            <li>🌐 www.ecosense.in</li>
+          </ul>
+          <div class="sustainability-badge mt-2">
+            <span>🌱</span>
+            <p>Committed to <strong>Net Zero 2050</strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 EcoSense India – Powered by <strong>Ministry of Environment, Forest & Climate Change</strong> data</p>
+        <p>Built with 💚 for a Sustainable India | Smart India Hackathon Project</p>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ===== CITY MODAL ===== -->
+  <div class="modal-overlay" id="cityModal">
+    <div class="modal-box" id="cityModalBox">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="cityModalContent"></div>
+    </div>
+  </div>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
